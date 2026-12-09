@@ -55,10 +55,22 @@ const addListenner = (socket: Socket) => {
         messageInput.value = '';
     }
 
-    messageInput.addEventListener(EVENTS_LISTEN.SUBMIT, callbackListenner);
+    form.addEventListener(EVENTS_LISTEN.SUBMIT, callbackListenner);
 
     const callbackListtenerServer = (payload: { fullName: string, message: string}) => {
-        
+        const { fullName, message } = payload;
+
+        const newMessage = `
+            <li>
+                <strong>${fullName}</strong>
+                <span>${message}</span>
+            </li>
+        `;
+
+        const liElement = document.createElement('li');
+        liElement.innerHTML = newMessage;
+
+        chat.append(liElement);
     }
 
     socket.on(EVENTS_LISTEN.MESSAGE_SERVER, callbackListtenerServer);
