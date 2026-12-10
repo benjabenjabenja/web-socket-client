@@ -1,10 +1,27 @@
 import { Manager, Socket } from 'socket.io-client'
 // Utils
-import { DEFAULT_NAMESPACE_SOCKET, EVENT_EMITED, EVENTS_LISTEN, IDS_APP_CHAT } from './utils/const';
+import { 
+    DEFAULT_NAMESPACE_SOCKET, 
+    EVENT_EMITED, 
+    EVENTS_LISTEN, 
+    IDS_APP_CHAT, 
+    STATUS_CONNECTIONS,
+    URL_SOCKET_CONNECTION
+} from './utils/const';
 
-export const connectToServer = () => {
+type PayloadMessage = { 
+    fullName: string, 
+    message: string 
+}
 
-    const manager = new Manager(import.meta.env.URL_SOCKET ?? 'http://localhost:3001/socket.io/socket.io.js');
+export const connectToServer = (token: string) => {
+
+    const manager = new Manager(import.meta.env.URL_SOCKET ?? URL_SOCKET_CONNECTION, {
+        extraHeaders: {
+            authentication: token
+        }
+    });
+
     const connection = manager.socket(DEFAULT_NAMESPACE_SOCKET);
     addListenner(connection);
 
@@ -21,11 +38,13 @@ const addListenner = (socket: Socket) => {
     const chat = document.querySelector<HTMLUListElement>(IDS_APP_CHAT.CHAT_LIST_MESSAGES)!;
 
     socket.on(EVENTS_LISTEN.CONNECT, () => {
-        labelStatus.innerHTML = 'Online';
+        labelStatus.className = 'connected'
+        labelStatus.innerHTML = STATUS_CONNECTIONS.CONNECTED;
     });
 
     socket.on(EVENTS_LISTEN.DISCONNECT, () => {
-        labelStatus.innerHTML = 'Offline';
+        labelStatus.className = ''
+        labelStatus.innerHTML = STATUS_CONNECTIONS.DISCONNECTED;
     });
 
     const callbackListenUpdatedClients = (clients: string[]) => {
@@ -57,7 +76,7 @@ const addListenner = (socket: Socket) => {
 
     form.addEventListener(EVENTS_LISTEN.SUBMIT, callbackListenner);
 
-    const callbackListtenerServer = (payload: { fullName: string, message: string}) => {
+    const callbackListtenerServer = (payload: PayloadMessage) => {
         const { fullName, message } = payload;
 
         const newMessage = `
@@ -70,7 +89,7 @@ const addListenner = (socket: Socket) => {
         const liElement = document.createElement('li');
         liElement.innerHTML = newMessage;
 
-        chat.append(liElement);
+        chat.appendChild(liElement);
     }
 
     socket.on(EVENTS_LISTEN.MESSAGE_SERVER, callbackListtenerServer);

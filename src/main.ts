@@ -1,5 +1,11 @@
 import './style.css'
 import { connectToServer } from './socket-client.ts';
+// Utils
+import { 
+	EVENTS_LISTEN, 
+	IDS_APP_CHAT, 
+	MESSAGE_NO_VALID_JWT 
+} from './utils/const.ts';
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 <section id="center">
@@ -7,7 +13,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 	<h2> Web socket Client - NESTJS WEBSOCKET </h2>
 
 	<input id="jwt-connection" placeholder="JWT Connection" type"text" />
-	<button class"connection" type="button">Entrar a la sala</button>
+	<button id="btn-connect" class="connection" type="submit">Entrar a la sala</button>
 	<span id="status-server-label"></span>
 
 	<ul id="client-list"></ul>
@@ -23,4 +29,16 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 </section>
 `;
 
-connectToServer();
+const btn = document.querySelector<HTMLButtonElement>(IDS_APP_CHAT.BTN_CONNECT)!;
+const jwt = document.querySelector<HTMLInputElement>(IDS_APP_CHAT.JWT_TOKEN)!;
+
+const callbackListennerBtn = () => {
+	if(jwt.value.trim().length <= 0){
+		alert(MESSAGE_NO_VALID_JWT);
+		return;
+	}
+	
+	connectToServer(jwt.value);
+}
+
+btn.addEventListener(EVENTS_LISTEN.CLICK, callbackListennerBtn)

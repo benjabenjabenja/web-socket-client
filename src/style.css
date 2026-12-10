@@ -96,6 +96,10 @@ h2 {
   place-items: center;
   flex-grow: 1;
 
+  span.connected{
+    color: green;
+  }
+
   @media (max-width: 1024px) {
     padding: 32px 20px 24px;
     gap: 18px;
@@ -114,7 +118,7 @@ input {
   padding: 12px 16px;
 }
 
-button[type='button'] {
+button[type='submit'] {
     padding: 10px 12px;
 	transition: all ease-in-out .35s;
 
