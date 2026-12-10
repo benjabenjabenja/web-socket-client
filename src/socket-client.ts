@@ -14,6 +14,8 @@ type PayloadMessage = {
     message: string 
 }
 
+let connection: Socket;
+
 export const connectToServer = (token: string) => {
 
     const manager = new Manager(import.meta.env.URL_SOCKET ?? URL_SOCKET_CONNECTION, {
@@ -22,7 +24,9 @@ export const connectToServer = (token: string) => {
         }
     });
 
-    const connection = manager.socket(DEFAULT_NAMESPACE_SOCKET);
+    connection?.removeAllListeners();
+    connection = manager.socket(DEFAULT_NAMESPACE_SOCKET);
+
     addListenner(connection);
 
 }
