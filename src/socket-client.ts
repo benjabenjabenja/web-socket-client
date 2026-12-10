@@ -26,12 +26,11 @@ export const connectToServer = (token: string) => {
 
     connection?.removeAllListeners();
     connection = manager.socket(DEFAULT_NAMESPACE_SOCKET);
-
-    addListenner(connection);
+    addListenner();
 
 }
 
-const addListenner = (socket: Socket) => {
+const addListenner = () => {
 
     const labelStatus = document.querySelector<HTMLSpanElement>(IDS_APP_CHAT.LABEL_STATUS)!;
     const clientList = document.querySelector<HTMLUListElement>(IDS_APP_CHAT.CLIENT_LIST)!;
@@ -41,12 +40,12 @@ const addListenner = (socket: Socket) => {
 
     const chat = document.querySelector<HTMLUListElement>(IDS_APP_CHAT.CHAT_LIST_MESSAGES)!;
 
-    socket.on(EVENTS_LISTEN.CONNECT, () => {
+    connection.on(EVENTS_LISTEN.CONNECT, () => {
         labelStatus.className = 'connected'
         labelStatus.innerHTML = STATUS_CONNECTIONS.CONNECTED;
     });
 
-    socket.on(EVENTS_LISTEN.DISCONNECT, () => {
+    connection.on(EVENTS_LISTEN.DISCONNECT, () => {
         labelStatus.className = ''
         labelStatus.innerHTML = STATUS_CONNECTIONS.DISCONNECTED;
     });
@@ -62,7 +61,7 @@ const addListenner = (socket: Socket) => {
         clientList.innerHTML = clientsHtml;
     }
 
-    socket.on(EVENTS_LISTEN.UPDATED_CLIENTS, callbackListenUpdatedClients);
+    connection.on(EVENTS_LISTEN.UPDATED_CLIENTS, callbackListenUpdatedClients);
 
     const callbackListenner = (event: Event) => {
         event.preventDefault();
@@ -70,8 +69,8 @@ const addListenner = (socket: Socket) => {
         if(messageInput.value.trim().length <= 0) return;
 
 
-        socket.emit(EVENT_EMITED.MESSAGE_CLIENT, {
-            id: socket.id,
+        connection.emit(EVENT_EMITED.MESSAGE_CLIENT, {
+            id: connection.id,
             message: messageInput.value
         }, );
 
@@ -96,6 +95,6 @@ const addListenner = (socket: Socket) => {
         chat.appendChild(liElement);
     }
 
-    socket.on(EVENTS_LISTEN.MESSAGE_SERVER, callbackListtenerServer);
+    connection.on(EVENTS_LISTEN.MESSAGE_SERVER, callbackListtenerServer);
 
 }
